@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Retail Sales Executive Dashboard</title>
+<script src='https://cdn.plot.ly/plotly-2.35.2.min.js'></script>
+<style>
+body {font-family: Arial, sans-serif; margin:0; background:#0b1020; color:#f3f6ff;}
+.container {max-width: 1450px; margin: 0 auto; padding: 24px;}
+.header {display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:20px; gap:20px; flex-wrap:wrap;}
+.header h1 {margin:0; font-size:34px;}
+.header p {margin:6px 0 0 0; color:#a9b4d0;}
+.kpi-grid {display:grid; grid-template-columns: repeat(4, 1fr); gap:16px; margin-bottom:18px;}
+.kpi {background:linear-gradient(135deg,#151c33,#1d2748); border:1px solid #2b3760; border-radius:18px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,0.25);}
+.kpi .label {color:#9fb0d9; font-size:13px; text-transform:uppercase; letter-spacing:0.08em;}
+.kpi .value {font-size:30px; font-weight:700; margin-top:8px;}
+.kpi .sub {color:#8fa1cc; margin-top:6px; font-size:13px;}
+.grid {display:grid; grid-template-columns: 2fr 1fr; gap:16px; margin-bottom:16px;}
+.grid-3 {display:grid; grid-template-columns: 1fr 1fr 1fr; gap:16px; margin-bottom:16px;}
+.card {background:#121933; border:1px solid #263155; border-radius:18px; padding:14px; box-shadow:0 10px 30px rgba(0,0,0,0.18);}
+.card h3 {margin:6px 6px 12px 6px; font-size:18px;}
+.chart {height:360px;}
+.table-wrap {overflow:auto; max-height:360px;}
+table {width:100%; border-collapse:collapse; color:#eaf0ff;}
+th, td {padding:10px 8px; border-bottom:1px solid #263155; text-align:left; font-size:14px;}
+th {position:sticky; top:0; background:#182243;}
+.badge {display:inline-block; padding:6px 10px; background:#1d5cff; border-radius:999px; font-size:12px; margin-left:10px;}
+.footer-note {margin-top:10px; color:#8da0cd; font-size:13px;}
+@media (max-width: 1100px) {.kpi-grid,.grid,.grid-3 {grid-template-columns:1fr 1fr;}}
+@media (max-width: 700px) {.kpi-grid,.grid,.grid-3 {grid-template-columns:1fr;}.header h1 {font-size:28px;}}
+</style>
+</head>
+<body>
+<div class='container'>
+  <div class='header'>
+    <div>
+      <h1>Retail Sales Executive Dashboard <span class='badge'>Premium Build</span></h1>
+      <p>Commercial performance across stores, regions, categories, promotions, and calendar patterns from 2022-01-01 to 2024-12-31</p>
+    </div>
+  </div>
+  <div class='kpi-grid'>
+    <div class='kpi'><div class='label'>Total Revenue</div><div class='value'>£677,011,417</div><div class='sub'>Full period revenue</div></div>
+    <div class='kpi'><div class='label'>Units Sold</div><div class='value'>13,052,724</div><div class='sub'>Total items sold</div></div>
+    <div class='kpi'><div class='label'>Avg Daily Revenue</div><div class='value'>£617,711</div><div class='sub'>Average per trading day</div></div>
+    <div class='kpi'><div class='label'>Promo Revenue Share</div><div class='value'>4.6%</div><div class='sub'>Revenue from promoted sales</div></div>
+  </div>
+  <div class='grid'>
+    <div class='card'><h3>Monthly Revenue Trend</h3><div id='monthly_revenue' class='chart'></div></div>
+    <div class='card'><h3>Revenue by Region</h3><div id='region_chart' class='chart'></div></div>
+  </div>
+  <div class='grid-3'>
+    <div class='card'><h3>Category Revenue Mix</h3><div id='category_chart' class='chart'></div></div>
+    <div class='card'><h3>Promotion vs No Promotion</h3><div id='promo_chart' class='chart'></div></div>
+    <div class='card'><h3>Revenue by Day of Week</h3><div id='weekday_chart' class='chart'></div></div>
+  </div>
+  <div class='grid'>
+    <div class='card'><h3>Monthly Units Sold</h3><div id='units_chart' class='chart'></div></div>
+    <div class='card'>
+      <h3>Top Stores Leaderboard</h3>
+      <div class='table-wrap'>
+        <table>
+          <thead><tr><th>Store</th><th>Region</th><th>Revenue</th><th>Units</th></tr></thead>
+          <tbody id='store_table'></tbody>
+        </table>
+      </div>
+      <div class='footer-note'>Top performer: STR_007 | Best region: Manchester | Best category: Groceries</div>
+    </div>
+  </div>
+</div>
+<script>
+const monthlyData = [{"year_month": "2022-01", "revenue_gbp": 19755793.83, "units_sold": 368055}, {"year_month": "2022-02", "revenue_gbp": 15033315.94, "units_sold": 293042}, {"year_month": "2022-03", "revenue_gbp": 18449917.71, "units_sold": 346455}, {"year_month": "2022-04", "revenue_gbp": 18125607.67, "units_sold": 348397}, {"year_month": "2022-05", "revenue_gbp": 18625776.38, "units_sold": 356785}, {"year_month": "2022-06", "revenue_gbp": 18319564.69, "units_sold": 351078}, {"year_month": "2022-07", "revenue_gbp": 18632772.85, "units_sold": 354602}, {"year_month": "2022-08", "revenue_gbp": 17055079.62, "units_sold": 335534}, {"year_month": "2022-09", "revenue_gbp": 17508538.02, "units_sold": 331955}, {"year_month": "2022-10", "revenue_gbp": 17087391.04, "units_sold": 325639}, {"year_month": "2022-11", "revenue_gbp": 20301247.24, "units_sold": 390987}, {"year_month": "2022-12", "revenue_gbp": 26421057.64, "units_sold": 508222}, {"year_month": "2023-01", "revenue_gbp": 18733585.7, "units_sold": 363898}, {"year_month": "2023-02", "revenue_gbp": 14927842.37, "units_sold": 292178}, {"year_month": "2023-03", "revenue_gbp": 18245649.89, "units_sold": 354796}, {"year_month": "2023-04", "revenue_gbp": 17735017.34, "units_sold": 350636}, {"year_month": "2023-05", "revenue_gbp": 17985730.32, "units_sold": 353314}, {"year_month": "2023-06", "revenue_gbp": 20332114.94, "units_sold": 390808}, {"year_month": "2023-07", "revenue_gbp": 18412298.55, "units_sold": 355435}, {"year_month": "2023-08", "revenue_gbp": 17844863.8, "units_sold": 341205}, {"year_month": "2023-09", "revenue_gbp": 18496362.83, "units_sold": 345468}, {"year_month": "2023-10", "revenue_gbp": 16856110.99, "units_sold": 324042}, {"year_month": "2023-11", "revenue_gbp": 19806809.45, "units_sold": 395903}, {"year_month": "2023-12", "revenue_gbp": 24112332.56, "units_sold": 472791}, {"year_month": "2024-01", "revenue_gbp": 20764701.87, "units_sold": 402965}, {"year_month": "2024-02", "revenue_gbp": 15962820.17, "units_sold": 305020}, {"year_month": "2024-03", "revenue_gbp": 19477557.57, "units_sold": 367565}, {"year_month": "2024-04", "revenue_gbp": 17624630.88, "units_sold": 342966}, {"year_month": "2024-05", "revenue_gbp": 19068185.64, "units_sold": 366272}, {"year_month": "2024-06", "revenue_gbp": 18985663.47, "units_sold": 365584}, {"year_month": "2024-07", "revenue_gbp": 17940928.71, "units_sold": 350414}, {"year_month": "2024-08", "revenue_gbp": 17761175.25, "units_sold": 349138}, {"year_month": "2024-09", "revenue_gbp": 18046962.2, "units_sold": 343790}, {"year_month": "2024-10", "revenue_gbp": 16812491.81, "units_sold": 323597}, {"year_month": "2024-11", "revenue_gbp": 21009986.19, "units_sold": 402173}, {"year_month": "2024-12", "revenue_gbp": 24751532.34, "units_sold": 482015}];
+const regionData = [{"region": "Manchester", "revenue_gbp": 137133517.3, "units_sold": 2629127}, {"region": "London", "revenue_gbp": 137025986.82, "units_sold": 2631884}, {"region": "Leeds", "revenue_gbp": 136178468.41, "units_sold": 2619180}, {"region": "Birmingham", "revenue_gbp": 134732479.72, "units_sold": 2580086}, {"region": "Bristol", "revenue_gbp": 131940965.22, "units_sold": 2592447}];
+const categoryData = [{"category": "Groceries", "revenue_gbp": 273116660.6, "units_sold": 5285781}, {"category": "Clothing", "revenue_gbp": 143442429.25, "units_sold": 2737538}, {"category": "Electronics", "revenue_gbp": 122475571.23, "units_sold": 2364081}, {"category": "Home & Garden", "revenue_gbp": 76135598.19, "units_sold": 1470414}, {"category": "Sports", "revenue_gbp": 61841158.2, "units_sold": 1194910}];
+const storeData = [{"store_id": "STR_007", "region": "Leeds", "revenue_gbp": 69414014.37, "units_sold": 1327423}, {"store_id": "STR_003", "region": "Manchester", "revenue_gbp": 69372453.87, "units_sold": 1336673}, {"store_id": "STR_001", "region": "London", "revenue_gbp": 69045208.9, "units_sold": 1341726}, {"store_id": "STR_002", "region": "London", "revenue_gbp": 67980777.92, "units_sold": 1290158}, {"store_id": "STR_004", "region": "Manchester", "revenue_gbp": 67761063.43, "units_sold": 1292454}, {"store_id": "STR_005", "region": "Birmingham", "revenue_gbp": 67633446.98, "units_sold": 1288375}, {"store_id": "STR_006", "region": "Birmingham", "revenue_gbp": 67099032.74, "units_sold": 1291711}, {"store_id": "STR_008", "region": "Leeds", "revenue_gbp": 66764454.04, "units_sold": 1291757}, {"store_id": "STR_009", "region": "Bristol", "revenue_gbp": 66022161.7, "units_sold": 1296008}, {"store_id": "STR_010", "region": "Bristol", "revenue_gbp": 65918803.52, "units_sold": 1296439}];
+const promoData = [{"promo_flag": "No Promo", "revenue_gbp": 645853628.17, "units_sold": 12435401, "avg_price_gbp": 51.7801067669173}, {"promo_flag": "Promo", "revenue_gbp": 31157789.3, "units_sold": 617323, "avg_price_gbp": 50.822762499999996}];
+const weekdayData = [{"day_of_week": "Monday", "revenue_gbp": 73789117.38}, {"day_of_week": "Tuesday", "revenue_gbp": 76687324.6}, {"day_of_week": "Wednesday", "revenue_gbp": 80219317.21}, {"day_of_week": "Thursday", "revenue_gbp": 84901016.81}, {"day_of_week": "Friday", "revenue_gbp": 106901757.52}, {"day_of_week": "Saturday", "revenue_gbp": 131552918.51}, {"day_of_week": "Sunday", "revenue_gbp": 122959965.44}];
+const baseLayout = {
+  paper_bgcolor:'#121933', plot_bgcolor:'#121933', font:{color:'#eaf0ff', family:'Arial'},
+  margin:{l:55,r:20,t:20,b:45}
+};
+Plotly.newPlot('monthly_revenue', [{
+  x: monthlyData.map(d => d.year_month), y: monthlyData.map(d => d.revenue_gbp), type:'scatter', mode:'lines+markers',
+  line:{color:'#56ccf2', width:3}, marker:{color:'#7ee787', size:7}, fill:'tozeroy', fillcolor:'rgba(86,204,242,0.12)'
+}], {...baseLayout, yaxis:{tickprefix:'£'}, xaxis:{tickangle:-45}} , {responsive:true, displayModeBar:false});
+Plotly.newPlot('region_chart', [{
+  x: regionData.map(d => d.revenue_gbp), y: regionData.map(d => d.region), type:'bar', orientation:'h', marker:{color:'#4f8cff'}
+}], {...baseLayout, margin:{l:90,r:20,t:20,b:45}, xaxis:{tickprefix:'£'}} , {responsive:true, displayModeBar:false});
+Plotly.newPlot('category_chart', [{
+  labels: categoryData.map(d => d.category), values: categoryData.map(d => d.revenue_gbp), type:'pie', hole:0.55,
+  marker:{colors:['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7']}, textinfo:'label+percent'
+}], {...baseLayout, margin:{l:10,r:10,t:20,b:10}} , {responsive:true, displayModeBar:false});
+Plotly.newPlot('promo_chart', [{
+  x: promoData.map(d => d.promo_flag), y: promoData.map(d => d.revenue_gbp), type:'bar', marker:{color:['#64748b','#06b6d4']}
+}], {...baseLayout, yaxis:{tickprefix:'£'}} , {responsive:true, displayModeBar:false});
+Plotly.newPlot('weekday_chart', [{
+  x: weekdayData.map(d => d.day_of_week), y: weekdayData.map(d => d.revenue_gbp), type:'bar', marker:{color:'#f97316'}
+}], {...baseLayout, yaxis:{tickprefix:'£'}} , {responsive:true, displayModeBar:false});
+Plotly.newPlot('units_chart', [{
+  x: monthlyData.map(d => d.year_month), y: monthlyData.map(d => d.units_sold), type:'scatter', mode:'lines+markers',
+  line:{color:'#22c55e', width:3}, marker:{color:'#facc15', size:6}
+}], {...baseLayout, xaxis:{tickangle:-45}} , {responsive:true, displayModeBar:false});
+const tbody = document.getElementById('store_table');
+storeData.forEach(function(row) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>' + row.store_id + '</td><td>' + row.region + '</td><td>£' + Number(row.revenue_gbp).toLocaleString(undefined,{maximumFractionDigits:0}) + '</td><td>' + Number(row.units_sold).toLocaleString() + '</td>';
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
